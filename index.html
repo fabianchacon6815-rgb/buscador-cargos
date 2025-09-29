@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscador de Cargos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 15px 0;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+    th {
+      background: #4CAF50;
+      color: white;
+    }
+    tr:hover {
+      background: #f1f1f1;
+    }
+    @media (max-width: 600px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      th {
+        position: sticky;
+        top: 0;
+      }
+      td {
+        padding-left: 50%;
+        position: relative;
+      }
+      td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Buscador de Cargos</h1>
+  <input type="text" id="search" placeholder="🔍 Buscar cargo...">
+
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>Cargo</th>
+        <th>Código</th>
+        <th>Jornada</th>
+        <th>Razón Social</th>
+        <th>Centro de Costo</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function cargarDatos() {
+      // Aquí debes poner el nombre del archivo CSV que exportaste
+      const response = await fetch("datos.csv");
+      const data = await response.text();
+
+      const filas = data.split("\n").slice(1); // saltar cabecera
+      const tbody = document.querySelector("#dataTable tbody");
+
+      filas.forEach(fila => {
+        if (!fila.trim()) return;
+        const columnas = fila.split(",");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td data-label="Cargo">${columnas[0]}</td>
+          <td data-label="Código">${columnas[1]}</td>
+          <td data-label="Jornada">${columnas[2]}</td>
+          <td data-label="Razón Social">${columnas[3]}</td>
+          <td data-label="Centro de Costo">${columnas[4]}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Filtro de búsqueda
+    document.getElementById("search").addEventListener("keyup", function() {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll("#dataTable tbody tr");
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
